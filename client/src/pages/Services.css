@@ -1,0 +1,63 @@
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border: 2px solid var(--color-border);
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.service-card svg {
+  color: var(--color-sky);
+}
+
+.service-card:hover:not(:disabled) {
+  border-color: var(--color-sky);
+}
+
+.service-card.is-selected {
+  background: var(--color-sky-window);
+  border-color: var(--color-sky);
+}
+
+.service-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.service-card__name {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.service-card__text {
+  color: var(--color-text-muted);
+}
+
+.service-card__tick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-sky-dark);
+}
+
+.service-card__badge {
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--color-butter);
+  border-radius: 999px;
+}

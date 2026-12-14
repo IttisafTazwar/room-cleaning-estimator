@@ -1,0 +1,25 @@
+.step-indicator {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.step-indicator__item {
+  flex: 1;
+  padding-top: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  border-top: 4px solid var(--color-border);
+}
+
+.step-indicator__item.is-done,
+.step-indicator__item.is-current {
+  border-top-color: var(--color-sky);
+}
+
+.step-indicator__item.is-current {
+  color: var(--color-sky-dark);
+}
