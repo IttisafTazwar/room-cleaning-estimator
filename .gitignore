@@ -1,0 +1,9 @@
+# Test photos used while building. Never commit personal photos.
+Test upload images/
+
+# Secrets for the back end, added later
+.env
+.env.*
+
+# Windows thumbnail cache
+Thumbs.db
