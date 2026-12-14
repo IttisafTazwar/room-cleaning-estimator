@@ -5,6 +5,8 @@ import { ROOM_TYPE_BY_ID, MAX_ROOMS } from '../data/roomTypes'
 function EstimateProvider({ children }) {
   const [services, setServices] = useState([])
   const [rooms, setRooms] = useState([])
+  // Accepted photos, stored under the key "roomId:slotId".
+  const [photos, setPhotos] = useState({})
 
   const toggleService = (id) =>
     setServices((current) =>
@@ -20,8 +22,34 @@ function EstimateProvider({ children }) {
     )
   }
 
-  const removeRoom = (id) =>
+  const removeRoom = (id) => {
+    // Free the preview images that belonged to this room.
+    Object.entries(photos).forEach(([key, photo]) => {
+      if (key.startsWith(`${id}:`)) URL.revokeObjectURL(photo.url)
+    })
     setRooms((current) => current.filter((room) => room.id !== id))
+    setPhotos((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([key]) => !key.startsWith(`${id}:`)),
+      ),
+    )
+  }
+
+  const setPhoto = (roomId, slotId, photo) => {
+    const key = `${roomId}:${slotId}`
+    if (photos[key]) URL.revokeObjectURL(photos[key].url)
+    setPhotos((current) => ({ ...current, [key]: photo }))
+  }
+
+  const removePhoto = (roomId, slotId) => {
+    const key = `${roomId}:${slotId}`
+    if (photos[key]) URL.revokeObjectURL(photos[key].url)
+    setPhotos((current) => {
+      const next = { ...current }
+      delete next[key]
+      return next
+    })
+  }
 
   // Give each room a readable label: "Bedroom 1", "Bedroom 2", or just "Kitchen".
   const labelledRooms = rooms.map((room) => {
@@ -40,6 +68,9 @@ function EstimateProvider({ children }) {
         rooms: labelledRooms,
         addRoom,
         removeRoom,
+        photos,
+        setPhoto,
+        removePhoto,
       }}
     >
       {children}

@@ -1,0 +1,10 @@
+.upload-progress {
+  font-weight: 700;
+  color: var(--color-sky-dark);
+}
+
+.slot-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-6);
+}
