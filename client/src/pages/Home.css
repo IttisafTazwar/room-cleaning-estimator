@@ -1,0 +1,60 @@
+.home-hero {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+  padding-top: var(--space-12);
+}
+
+@media (min-width: 820px) {
+  .home-hero {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.home-hero .button-row {
+  margin-bottom: 0;
+}
+
+.button-row .btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.home-section {
+  padding-top: var(--space-4);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.room-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.step-card svg,
+.room-tile svg {
+  margin-bottom: var(--space-2);
+  color: var(--color-sky);
+}
+
+.step-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.room-tile {
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.room-tile svg {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.room-tile h3 {
+  margin: 0;
+}
