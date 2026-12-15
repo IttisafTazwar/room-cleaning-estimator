@@ -2,6 +2,15 @@ import { useState } from 'react'
 import { EstimateContext } from './estimateContext'
 import { ROOM_TYPE_BY_ID, MAX_ROOMS } from '../data/roomTypes'
 
+// crypto.randomUUID only exists on secure (https) pages, so fall back to a
+// simple ID when testing on a phone over plain http.
+function makeId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 function EstimateProvider({ children }) {
   const [services, setServices] = useState([])
   const [rooms, setRooms] = useState([])
@@ -16,7 +25,7 @@ function EstimateProvider({ children }) {
     )
 
   const addRoom = (typeId) => {
-    const id = crypto.randomUUID()
+    const id = makeId()
     setRooms((current) =>
       current.length >= MAX_ROOMS ? current : [...current, { id, type: typeId }],
     )
