@@ -124,3 +124,13 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#root > main {
+  flex: 1;
+  width: 100%;
+}

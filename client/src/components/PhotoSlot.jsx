@@ -4,7 +4,7 @@ import { checkImageQuality } from '../services/checkImageQuality'
 import { useEstimate } from '../context/estimateContext'
 import './PhotoSlot.css'
 
-function PhotoSlot({ roomId, slot }) {
+function PhotoSlot({ roomId, slot, disabled = false }) {
   const { photos, setPhoto, removePhoto } = useEstimate()
   const inputRef = useRef(null)
   const [checking, setChecking] = useState(false)
@@ -58,7 +58,7 @@ function PhotoSlot({ roomId, slot }) {
           <button
             type="button"
             className={`btn ${photo ? 'btn-outline' : 'btn-primary'}`}
-            disabled={checking}
+            disabled={checking || disabled}
             onClick={() => inputRef.current.click()}
           >
             {photo ? 'Replace photo' : 'Add photo'}

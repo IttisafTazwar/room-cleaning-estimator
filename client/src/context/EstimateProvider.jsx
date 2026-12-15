@@ -16,6 +16,7 @@ function EstimateProvider({ children }) {
   const [rooms, setRooms] = useState([])
   // Accepted photos, stored under the key "roomId:slotId".
   const [photos, setPhotos] = useState({})
+  const [consent, setConsent] = useState(false)
 
   const toggleService = (id) =>
     setServices((current) =>
@@ -60,12 +61,22 @@ function EstimateProvider({ children }) {
     })
   }
 
+  // Withdrawing consent also removes every photo that was added.
+  const changeConsent = (agreed) => {
+    setConsent(agreed)
+    if (!agreed) {
+      Object.values(photos).forEach((photo) => URL.revokeObjectURL(photo.url))
+      setPhotos({})
+    }
+  }
+
   // Clears everything, for the "Start over" button.
   const reset = () => {
     Object.values(photos).forEach((photo) => URL.revokeObjectURL(photo.url))
     setServices([])
     setRooms([])
     setPhotos({})
+    setConsent(false)
   }
 
   // Give each room a readable label: "Bedroom 1", "Bedroom 2", or just "Kitchen".
@@ -88,6 +99,8 @@ function EstimateProvider({ children }) {
         photos,
         setPhoto,
         removePhoto,
+        consent,
+        changeConsent,
         reset,
       }}
     >

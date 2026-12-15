@@ -8,3 +8,28 @@
   gap: var(--space-4);
   margin: var(--space-4) 0 var(--space-6);
 }
+
+.consent-card {
+  margin: var(--space-4) 0;
+}
+
+.consent-card__label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.consent-card__label input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--color-sky);
+}
+
+.consent-card__note {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}

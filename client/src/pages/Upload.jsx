@@ -8,7 +8,7 @@ import { useEstimate } from '../context/estimateContext'
 import './Upload.css'
 
 function Upload() {
-  const { services, rooms, photos } = useEstimate()
+  const { services, rooms, photos, consent, changeConsent } = useEstimate()
   const navigate = useNavigate()
   const [roomIndex, setRoomIndex] = useState(0)
 
@@ -55,6 +55,31 @@ function Upload() {
         Good light and a steady hand give the best result. Photos must be at
         least {RULES.minLongSide} × {RULES.minShortSide}.
       </p>
+
+      <div className="card consent-card">
+        <label className="consent-card__label">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => changeConsent(event.target.checked)}
+          />
+          <span>
+            I have read the{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer">
+              Privacy Policy
+            </a>{' '}
+            (opens in a new tab) and agree to my photos being used to create my
+            room check.
+          </span>
+        </label>
+        <p className="consent-card__note">
+          {consent
+            ? 'Unticking this box removes the photos you have added.'
+            : 'Tick the box to start adding photos.'}{' '}
+          Tip: keep faces, documents and valuables out of your photos.
+        </p>
+      </div>
+
       <p className="upload-progress">
         {requiredDone} of {requiredSlots.length} required photos added
       </p>
@@ -65,6 +90,7 @@ function Upload() {
             key={`${room.id}:${slot.id}`}
             roomId={room.id}
             slot={slot}
+            disabled={!consent}
           />
         ))}
       </div>

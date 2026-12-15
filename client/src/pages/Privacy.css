@@ -1,0 +1,21 @@
+.privacy {
+  max-width: 46rem;
+}
+
+.privacy__updated {
+  color: var(--color-text-muted);
+}
+
+.privacy h2 {
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: 1.25rem;
+}
+
+.privacy ul {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-6);
+}
+
+.privacy li {
+  margin-bottom: var(--space-2);
+}
