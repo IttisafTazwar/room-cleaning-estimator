@@ -51,6 +51,14 @@ function EstimateProvider({ children }) {
     })
   }
 
+  // Clears everything, for the "Start over" button.
+  const reset = () => {
+    Object.values(photos).forEach((photo) => URL.revokeObjectURL(photo.url))
+    setServices([])
+    setRooms([])
+    setPhotos({})
+  }
+
   // Give each room a readable label: "Bedroom 1", "Bedroom 2", or just "Kitchen".
   const labelledRooms = rooms.map((room) => {
     const sameType = rooms.filter((other) => other.type === room.type)
@@ -71,6 +79,7 @@ function EstimateProvider({ children }) {
         photos,
         setPhoto,
         removePhoto,
+        reset,
       }}
     >
       {children}
