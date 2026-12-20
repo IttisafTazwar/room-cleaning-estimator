@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { EstimateContext } from './estimateContext'
 import { ROOM_TYPE_BY_ID, MAX_ROOMS } from '../data/roomTypes'
+import {
+  savePhoto,
+  deletePhoto,
+  deletePhotosForRoom,
+  clearPhotos,
+  loadPhotos,
+} from '../services/photoStore'
 
-// Progress is kept in sessionStorage: it survives a refresh and is cleared
-// when the tab is closed. Photos are not saved yet.
+// Choices are kept in sessionStorage (cleared when the tab closes). Photos are
+// kept in IndexedDB by photoStore.js. Neither is ever uploaded.
 const STORAGE_KEY = 'estimate-progress-v1'
 
 // crypto.randomUUID only exists on secure (https) pages, so fall back to a
@@ -63,6 +70,43 @@ function EstimateProvider({ children }) {
     }
   }, [services, rooms, consent])
 
+  // On page load, put saved photos back. Photos that no longer belong to a
+  // saved room, or that were saved without consent, are deleted instead.
+  useEffect(() => {
+    let cancelled = false
+
+    async function restore() {
+      const records = await loadPhotos()
+      if (cancelled) return
+
+      const roomIds = new Set((saved.rooms ?? []).map((room) => room.id))
+      const keep = []
+      records.forEach((record) => {
+        const roomId = String(record.key).split(':')[0]
+        if (saved.consent && roomIds.has(roomId)) {
+          keep.push(record)
+        } else {
+          deletePhoto(record.key)
+        }
+      })
+      if (keep.length === 0) return
+
+      const restored = Object.fromEntries(
+        keep.map(({ key, file, width, height, warnings }) => [
+          key,
+          { file, url: URL.createObjectURL(file), width, height, warnings },
+        ]),
+      )
+      // Anything added while loading wins over the restored copy.
+      setPhotos((current) => ({ ...restored, ...current }))
+    }
+
+    restore()
+    return () => {
+      cancelled = true
+    }
+  }, [saved])
+
   const toggleService = (id) =>
     setServices((current) =>
       current.includes(id)
@@ -82,6 +126,7 @@ function EstimateProvider({ children }) {
     Object.entries(photos).forEach(([key, photo]) => {
       if (key.startsWith(`${id}:`)) URL.revokeObjectURL(photo.url)
     })
+    deletePhotosForRoom(id)
     setRooms((current) => current.filter((room) => room.id !== id))
     setPhotos((current) =>
       Object.fromEntries(
@@ -94,11 +139,13 @@ function EstimateProvider({ children }) {
     const key = `${roomId}:${slotId}`
     if (photos[key]) URL.revokeObjectURL(photos[key].url)
     setPhotos((current) => ({ ...current, [key]: photo }))
+    savePhoto(key, photo)
   }
 
   const removePhoto = (roomId, slotId) => {
     const key = `${roomId}:${slotId}`
     if (photos[key]) URL.revokeObjectURL(photos[key].url)
+    deletePhoto(key)
     setPhotos((current) => {
       const next = { ...current }
       delete next[key]
@@ -112,6 +159,7 @@ function EstimateProvider({ children }) {
     if (!agreed) {
       Object.values(photos).forEach((photo) => URL.revokeObjectURL(photo.url))
       setPhotos({})
+      clearPhotos()
     }
   }
 
@@ -122,6 +170,7 @@ function EstimateProvider({ children }) {
     setRooms([])
     setPhotos({})
     setConsent(false)
+    clearPhotos()
   }
 
   // Give each room a readable label: "Bedroom 1", "Bedroom 2", or just "Kitchen".
