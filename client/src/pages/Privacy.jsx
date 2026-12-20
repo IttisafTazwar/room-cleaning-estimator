@@ -7,7 +7,7 @@ function Privacy() {
   return (
     <main className="container privacy">
       <h1>Privacy Policy</h1>
-      <p className="privacy__updated">Last updated: 15 December 2026</p>
+      <p className="privacy__updated">Last updated: 20 December 2026</p>
 
       <p className="lead">
         We keep this simple: today, your photos stay on your own device.
@@ -16,16 +16,31 @@ function Privacy() {
       <h2>What happens to your photos</h2>
       <p>
         When you add a photo, it is checked and shown inside your web browser.
-        It is not uploaded to our servers or sent to anyone else. It disappears
-        when you refresh the page, press Start over, or close the tab.
+        It is not uploaded to our servers or sent to anyone else. So that you do
+        not lose your work if you refresh the page, the photo is also saved in
+        your browser&apos;s storage on your device.
+      </p>
+      <p>Your saved photos are deleted when:</p>
+      <ul>
+        <li>you press Remove on a photo, or remove a room;</li>
+        <li>you untick the agreement box on the photo page;</li>
+        <li>you press Start over;</li>
+        <li>you open the site again in a new browser tab; or</li>
+        <li>you clear this site&apos;s data in your browser settings.</li>
+      </ul>
+      <p>
+        If you close the tab and never come back, your saved photos stay on your
+        device until you return to the site or clear your browser&apos;s site
+        data. If you use a shared computer, press Start over when you finish.
       </p>
 
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Your choices</strong> (the services, rooms and photos you
-          pick) are held in your browser while you use the site. We do not
-          receive them.
+          <strong>Your choices</strong> (the services and rooms you pick, and
+          your agreement) are kept in your browser while you use the site and
+          are cleared when you close the tab. Your photos are kept as described
+          above. We do not receive any of this.
         </li>
         <li>
           <strong>No account details.</strong> We do not ask for your name,
@@ -45,7 +60,8 @@ function Privacy() {
       <h2>Cookies</h2>
       <p>
         We do not set cookies, and we do not use advertising or analytics
-        trackers.
+        trackers. The site uses your browser&apos;s own storage, described
+        above, only to remember your progress.
       </p>
 
       <h2>Scores and prices are demos</h2>
@@ -57,9 +73,10 @@ function Privacy() {
       <h2>If this changes</h2>
       <p>
         When we start sending photos to our own server to be scored, we will
-        update this policy first and ask for your agreement again. Photos of
-        homes can show private things, so we suggest keeping faces, documents
-        and valuables out of your photos.
+        update this policy first and ask for your agreement again. We will also
+        ask separately before using any photos to train a scoring model. Photos
+        of homes can show private things, so we suggest keeping faces,
+        documents and valuables out of your photos.
       </p>
 
       <h2>Your rights and contact</h2>
