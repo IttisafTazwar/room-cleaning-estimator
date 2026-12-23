@@ -5,6 +5,13 @@
 const DB_NAME = 'room-estimator'
 const STORE_NAME = 'photos'
 
+// Every open tab shares this storage, so a photo that is unknown to one tab may
+// still be in use by another. Photos count as abandoned only when no open tab
+// holds their room AND they have not been saved or loaded for this long.
+const ABANDONED_AFTER_MS = 24 * 60 * 60 * 1000
+const LOCK_PREFIX = 'room-estimator:room:'
+const heldRooms = new Set()
+
 function openDb() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
@@ -51,6 +58,7 @@ export async function savePhoto(key, photo) {
           width: photo.width,
           height: photo.height,
           warnings: photo.warnings,
+          lastUsed: Date.now(),
         },
         key,
       )
@@ -81,13 +89,66 @@ export async function deletePhotosForRoom(roomId) {
   }
 }
 
-export async function clearPhotos() {
+// Tells other tabs that this tab is using a room. The browser releases the lock
+// when the tab closes or reloads. Web Locks only exist on secure (https) pages;
+// without them, only the age of a photo protects it.
+export function holdRoom(roomId) {
+  if (heldRooms.has(roomId) || !navigator.locks) return
+  heldRooms.add(roomId)
+  navigator.locks
+    .request(
+      `${LOCK_PREFIX}${roomId}`,
+      { mode: 'shared' },
+      () => new Promise(() => {}), // never resolves, so the lock stays held
+    )
+    .catch(() => heldRooms.delete(roomId))
+}
+
+// Marks photos as recently used. Photos deleted in the meantime stay deleted.
+export async function touchPhotos(keys) {
   try {
     await run('readwrite', (store) => {
-      store.clear()
+      keys.forEach((key) => {
+        const request = store.get(key)
+        request.onsuccess = () => {
+          if (request.result) {
+            store.put({ ...request.result, lastUsed: Date.now() }, key)
+          }
+        }
+      })
     })
   } catch {
     // Nothing to do.
+  }
+}
+
+// Deletes old photos left behind by closed tabs. Photos in ownRoomIds, or in a
+// room held by any open tab, are never touched.
+export async function deleteAbandonedPhotos(ownRoomIds) {
+  try {
+    const locks = navigator.locks ? (await navigator.locks.query()).held : []
+    const inUse = new Set([
+      ...ownRoomIds,
+      ...locks
+        .filter(({ name }) => name.startsWith(LOCK_PREFIX))
+        .map(({ name }) => name.slice(LOCK_PREFIX.length)),
+    ])
+    const cutoff = Date.now() - ABANDONED_AFTER_MS
+
+    await run('readwrite', (store) => {
+      const request = store.openCursor()
+      request.onsuccess = () => {
+        const cursor = request.result
+        if (!cursor) return
+        const roomId = String(cursor.key).split(':')[0]
+        if (!inUse.has(roomId) && (cursor.value.lastUsed ?? 0) < cutoff) {
+          cursor.delete()
+        }
+        cursor.continue()
+      }
+    })
+  } catch {
+    // Nothing to do: they will be checked again on the next page load.
   }
 }
 

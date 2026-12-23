@@ -31,7 +31,7 @@ function ScoreMeter({ score }) {
 }
 
 function Results() {
-  const { services, rooms, photos, reset } = useEstimate()
+  const { services, rooms, photos, photosLoaded, reset } = useEstimate()
   const navigate = useNavigate()
   const [results, setResults] = useState(null)
 
@@ -40,7 +40,11 @@ function Results() {
       (slot) => !slot.optional && !photos[`${room.id}:${slot.id}`],
     ),
   )
-  const incomplete = services.length === 0 || rooms.length === 0 || missingPhotos
+  const incomplete =
+    services.length === 0 ||
+    rooms.length === 0 ||
+    !photosLoaded ||
+    missingPhotos
 
   // Score every photo, then combine the scores room by room.
   useEffect(() => {
@@ -90,13 +94,14 @@ function Results() {
   // Someone who opens this page directly has not finished the earlier steps.
   if (services.length === 0) return <Navigate to="/services" replace />
   if (rooms.length === 0) return <Navigate to="/rooms" replace />
-  if (missingPhotos) return <Navigate to="/upload" replace />
+  // After a refresh, wait for saved photos before deciding any are missing.
+  if (photosLoaded && missingPhotos) return <Navigate to="/upload" replace />
 
   if (!results) {
     return (
       <main className="container">
         <StepIndicator current={4} />
-        <h1>Scoring your photos…</h1>
+        <h1>{photosLoaded ? 'Scoring' : 'Loading'} your photos…</h1>
       </main>
     )
   }

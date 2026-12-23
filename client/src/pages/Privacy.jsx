@@ -7,7 +7,7 @@ function Privacy() {
   return (
     <main className="container privacy">
       <h1>Privacy Policy</h1>
-      <p className="privacy__updated">Last updated: 20 December 2026</p>
+      <p className="privacy__updated">Last updated: 23 December 2026</p>
 
       <p className="lead">
         We keep this simple: today, your photos stay on your own device.
@@ -20,18 +20,23 @@ function Privacy() {
         not lose your work if you refresh the page, the photo is also saved in
         your browser&apos;s storage on your device.
       </p>
-      <p>Your saved photos are deleted when:</p>
+      <p>The photos saved from a browser tab are deleted when:</p>
       <ul>
-        <li>you press Remove on a photo, or remove a room;</li>
-        <li>you untick the agreement box on the photo page;</li>
-        <li>you press Start over;</li>
-        <li>you open the site again in a new browser tab; or</li>
+        <li>you press Remove on a photo, or remove a room, in that tab;</li>
+        <li>you untick the agreement box on the photo page in that tab;</li>
+        <li>you press Start over in that tab;</li>
+        <li>
+          you open or refresh the site after that tab has been closed and its
+          photos have not been used for at least 24 hours; or
+        </li>
         <li>you clear this site&apos;s data in your browser settings.</li>
       </ul>
       <p>
-        If you close the tab and never come back, your saved photos stay on your
-        device until you return to the site or clear your browser&apos;s site
-        data. If you use a shared computer, press Start over when you finish.
+        Opening the site in another tab does not delete photos you are still
+        using. If you close a tab without pressing Start over, its photos stay
+        on your device until you visit the site again after those 24 hours, or
+        clear your browser&apos;s site data. If you use a shared computer, press
+        Start over in each tab before you close it.
       </p>
 
       <h2>What we collect</h2>

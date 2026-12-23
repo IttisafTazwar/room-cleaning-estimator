@@ -5,8 +5,10 @@ import {
   savePhoto,
   deletePhoto,
   deletePhotosForRoom,
-  clearPhotos,
+  deleteAbandonedPhotos,
+  holdRoom,
   loadPhotos,
+  touchPhotos,
 } from '../services/photoStore'
 
 // Choices are kept in sessionStorage (cleared when the tab closes). Photos are
@@ -56,6 +58,9 @@ function EstimateProvider({ children }) {
   const [rooms, setRooms] = useState(saved.rooms ?? [])
   // Accepted photos, stored under the key "roomId:slotId".
   const [photos, setPhotos] = useState({})
+  // False until saved photos have been read back, so pages can tell "no photos"
+  // apart from "not loaded yet".
+  const [photosLoaded, setPhotosLoaded] = useState(false)
   const [consent, setConsent] = useState(saved.consent ?? false)
 
   // Save progress whenever the choices change.
@@ -70,8 +75,14 @@ function EstimateProvider({ children }) {
     }
   }, [services, rooms, consent])
 
-  // On page load, put saved photos back. Photos that no longer belong to a
-  // saved room, or that were saved without consent, are deleted instead.
+  // Let other tabs know which rooms are open here, so they keep the photos.
+  useEffect(() => {
+    rooms.forEach((room) => holdRoom(room.id))
+  }, [rooms])
+
+  // On page load, put this tab's saved photos back, or delete them if consent
+  // was withdrawn. Photos from other rooms may belong to another open tab, so
+  // they are only deleted once they are abandoned (see photoStore.js).
   useEffect(() => {
     let cancelled = false
 
@@ -83,13 +94,15 @@ function EstimateProvider({ children }) {
       const keep = []
       records.forEach((record) => {
         const roomId = String(record.key).split(':')[0]
-        if (saved.consent && roomIds.has(roomId)) {
+        if (!roomIds.has(roomId)) return
+        if (saved.consent) {
           keep.push(record)
         } else {
           deletePhoto(record.key)
         }
       })
-      if (keep.length === 0) return
+      touchPhotos(keep.map((record) => record.key))
+      deleteAbandonedPhotos(roomIds)
 
       const restored = Object.fromEntries(
         keep.map(({ key, file, width, height, warnings }) => [
@@ -99,6 +112,7 @@ function EstimateProvider({ children }) {
       )
       // Anything added while loading wins over the restored copy.
       setPhotos((current) => ({ ...restored, ...current }))
+      setPhotosLoaded(true)
     }
 
     restore()
@@ -153,13 +167,17 @@ function EstimateProvider({ children }) {
     })
   }
 
+  // Deletes this tab's saved photos, leaving any other open tab's alone.
+  const deleteOwnPhotos = () =>
+    rooms.forEach((room) => deletePhotosForRoom(room.id))
+
   // Withdrawing consent also removes every photo that was added.
   const changeConsent = (agreed) => {
     setConsent(agreed)
     if (!agreed) {
       Object.values(photos).forEach((photo) => URL.revokeObjectURL(photo.url))
       setPhotos({})
-      clearPhotos()
+      deleteOwnPhotos()
     }
   }
 
@@ -170,7 +188,7 @@ function EstimateProvider({ children }) {
     setRooms([])
     setPhotos({})
     setConsent(false)
-    clearPhotos()
+    deleteOwnPhotos()
   }
 
   // Give each room a readable label: "Bedroom 1", "Bedroom 2", or just "Kitchen".
@@ -191,6 +209,7 @@ function EstimateProvider({ children }) {
         addRoom,
         removeRoom,
         photos,
+        photosLoaded,
         setPhoto,
         removePhoto,
         consent,
