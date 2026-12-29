@@ -1,10 +1,10 @@
 // PLACEHOLDER prices in Australian dollars. We will replace these with real
 // quotes from cleaners before launch.
 const BASE_RATES = {
-  bedroom: 60,
-  bathroom: 80,
-  kitchen: 100,
-  'living-room': 70,
+  bedroom: 25,
+  bathroom: 50,
+  kitchen: 55,
+  'living-room': 35,
 }
 
 const roundToFive = (value) => Math.round(value / 5) * 5
@@ -34,5 +34,5 @@ const money = new Intl.NumberFormat('en-AU', {
 })
 
 export function formatRange({ low, high }) {
-  return `${money.format(low)} – ${money.format(high)}`
+  return `${money.format(low)} \u2013 ${money.format(high)}`
 }
